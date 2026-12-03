@@ -1,3 +1,4 @@
+{{- if .Values.prometheus.enabled }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -58,6 +59,7 @@ spec:
       - name: prometheus-config
         configMap:
           name: {{ include "app.name" . }}-{{ .Release.Name }}-prometheus-config
+{{- end }}
 ---
 apiVersion: apps/v1
 kind: Deployment
