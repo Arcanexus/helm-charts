@@ -323,7 +323,7 @@ healthchecksio:
       containerMountPath: /app/config/
   # Sidecar restarting the pod when the config changes
   configwatcher:
-    image: alpine:3.24.4
+    image: alpine:3.25.0
 
 # ---------------------------------------------------------------------------
 # Grafana Alloy (subchart grafana/alloy, twice). Log collectors -> Grafana Cloud
