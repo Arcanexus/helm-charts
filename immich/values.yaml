@@ -33,7 +33,7 @@ immich:
   kiosk:
     enabled: true
     replicas: 1
-    image: ghcr.io/damongolding/immich-kiosk:0.48.0
+    image: ghcr.io/damongolding/immich-kiosk:0.48.1
     imagePullPolicy: IfNotPresent
     service:
       port: 3000
