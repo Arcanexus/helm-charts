@@ -1,0 +1,21 @@
+{{- /*
+Scrape targets of the Prometheus of kube-prometheus-stack (outside the cluster,
+or services without a ServiceMonitor). One ScrapeConfig per key of
+.Values.scrapeConfigs, its value being the ScrapeConfig spec.
+*/}}
+{{- range $name := keys (.Values.scrapeConfigs | default dict) | sortAlpha }}
+{{- $spec := index $.Values.scrapeConfigs $name }}
+{{- if $spec }}
+---
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: {{ $name }}
+  labels:
+    helm.sh/chart: {{ include "app.chart" $ }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+    app.kubernetes.io/managed-by: {{ $.Release.Service }}
+spec:
+  {{- tpl (toYaml $spec) $ | nindent 2 }}
+{{- end }}
+{{- end }}
