@@ -1,0 +1,109 @@
+{{- if .Values.autokuma.enabled }}
+{{- $a := .Values.autokuma }}
+# AutoKuma: creates, updates and deletes Uptime Kuma monitors from the static
+# definitions below (one JSON file per entity, file name = AutoKuma id).
+# It only manages the monitors it created (tracked in its /data database);
+# monitors made in the UI are left alone.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: autokuma-monitors
+  labels:
+    app.kubernetes.io/name: {{ include "app.name" . }}-autokuma
+    helm.sh/chart: {{ include "app.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+data:
+  {{- range $id, $entity := $a.monitors }}
+  {{ $id }}.json: {{ toJson $entity | quote }}
+  {{- end }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: autokuma-data
+  labels:
+    app.kubernetes.io/name: {{ include "app.name" . }}-autokuma
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: {{ $a.persistence.storageClass }}
+  resources:
+    requests:
+      storage: {{ $a.persistence.size }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: autokuma
+  labels:
+    app.kubernetes.io/name: {{ include "app.name" . }}-autokuma
+    helm.sh/chart: {{ include "app.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  replicas: 1
+  # One instance at a time: it holds its own database
+  strategy:
+    type: Recreate
+  revisionHistoryLimit: 0
+  selector:
+    matchLabels:
+      app: {{ include "app.name" . }}-autokuma
+  template:
+    metadata:
+      annotations:
+        checksum/monitors: {{ toJson $a.monitors | sha256sum }}
+      labels:
+        app: {{ include "app.name" . }}-autokuma
+        app.kubernetes.io/name: {{ include "app.name" . }}-autokuma
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      containers:
+        - name: autokuma
+          image: {{ $a.image }}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TZ
+              value: "Europe/Paris"
+            - name: AUTOKUMA__KUMA__URL
+              value: {{ $a.kumaUrl | default (printf "http://uptime-kuma-http:%v" .Values.pods.uptimekuma.httpContainerPort) | quote }}
+            - name: AUTOKUMA__KUMA__USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "autokuma.existingSecret.name is required" $a.existingSecret.name }}
+                  key: {{ $a.existingSecret.usernameKey }}
+            - name: AUTOKUMA__KUMA__PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $a.existingSecret.name }}
+                  key: {{ $a.existingSecret.passwordKey }}
+            # No Docker here: static definitions only
+            - name: AUTOKUMA__DOCKER__ENABLED
+              value: "false"
+            - name: AUTOKUMA__STATIC_MONITORS
+              value: /autokuma/static-monitors
+            - name: AUTOKUMA__ON_DELETE
+              value: {{ $a.onDelete | quote }}
+            - name: AUTOKUMA__DELETE_GRACE_PERIOD
+              value: {{ $a.deleteGracePeriod | quote }}
+            {{- range $k, $v := $a.extraEnv }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: monitors
+              mountPath: /autokuma/static-monitors
+              readOnly: true
+          resources:
+            {{- toYaml $a.resources | nindent 12 }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: autokuma-data
+        - name: monitors
+          configMap:
+            name: autokuma-monitors
+{{- end }}

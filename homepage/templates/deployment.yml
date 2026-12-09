@@ -11,6 +11,11 @@ spec:
   revisionHistoryLimit: 0
   template:
     metadata:
+      {{- if .Values.config.enabled }}
+      annotations:
+        # Roll the pod when the configuration changes (files are mounted with subPath)
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+      {{- end }}
       labels:
         app: {{ include "app.name" . }}
         app.kubernetes.io/name: {{ include "app.name" . }}
@@ -33,6 +38,14 @@ spec:
           volumeMounts:
             - name: {{ include "app.name" . }}-{{ .Values.volumes.config.name }}
               mountPath: {{ .Values.volumes.config.containerMountPath }}
+            {{- if .Values.config.enabled }}
+            {{- range $file, $_ := include "homepage.configFiles" . | fromYaml }}
+            - name: {{ include "app.name" $ }}-configfiles
+              mountPath: {{ $.Values.volumes.config.containerMountPath }}/{{ $file }}
+              subPath: {{ $file }}
+              readOnly: true
+            {{- end }}
+            {{- end }}
             - name: {{ include "app.name" . }}-{{ .Values.volumes.images.name }}
               mountPath: {{ .Values.volumes.images.containerMountPath }}
           env:
@@ -41,11 +54,26 @@ spec:
           {{- if .Values.pods.homepage.environment }}
             {{- toYaml .Values.pods.homepage.environment | nindent 10 }}
           {{- end }}
+          {{- if .Values.config.existingSecret }}
+          # HOMEPAGE_VAR_* keys, used as {{"{{"}}HOMEPAGE_VAR_XXX{{"}}"}} in the configuration
+          envFrom:
+            - secretRef:
+                name: {{ .Values.config.existingSecret }}
+          {{- end }}
       volumes:
+      {{- if .Values.config.enabled }}
+      # Configuration from values (ConfigMap): /app/config itself stays writable (logs, default files)
+      - name: {{ include "app.name" . }}-{{ .Values.volumes.config.name }}
+        emptyDir: {}
+      - name: {{ include "app.name" . }}-configfiles
+        configMap:
+          name: {{ include "app.name" . }}-config
+      {{- else }}
       - name: {{ include "app.name" . }}-{{ .Values.volumes.config.name }}
         nfs:
           server: {{ .Values.volumes.config.server }}
           path: {{ .Values.volumes.config.path }}
+      {{- end }}
       - name: {{ include "app.name" . }}-{{ .Values.volumes.images.name }}
         nfs:
           server: {{ .Values.volumes.images.server }}
