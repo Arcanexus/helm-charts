@@ -335,7 +335,7 @@ alloy-logs:
   enabled: false
   fullnameOverride: alloy-logs
   image:
-    tag: v1.22.0
+    tag: v1.22.1
   # PodLogs CRD unused (and would be owned twice)
   crds:
     create: false
@@ -491,7 +491,7 @@ alloy-syslog:
   enabled: false
   fullnameOverride: alloy-syslog
   image:
-    tag: v1.22.0
+    tag: v1.22.1
   crds:
     create: false
   controller:

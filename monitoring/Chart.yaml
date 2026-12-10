@@ -8,16 +8,16 @@ description: >-
 name: monitoring
 icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg
 type: application
-version: 1.0.1
+version: 1.0.2
 dependencies:
   - name: alloy
     alias: alloy-logs
-    version: 1.16.0
+    version: 1.16.1
     repository: https://grafana.github.io/helm-charts
     condition: alloy-logs.enabled
   - name: alloy
     alias: alloy-syslog
-    version: 1.16.0
+    version: 1.16.1
     repository: https://grafana.github.io/helm-charts
     condition: alloy-syslog.enabled
   - name: loki
