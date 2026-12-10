@@ -25,7 +25,7 @@ dependencies:
     repository: https://grafana.github.io/helm-charts
     condition: loki.enabled
   - name: influxdb
-    version: 2.10.3
+    version: 2.10.1
     repository: oci://ghcr.io/arcanexus/charts
     condition: influxdb.enabled
   - name: pihole-exporter
