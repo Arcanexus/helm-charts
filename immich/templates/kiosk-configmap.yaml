@@ -1,0 +1,15 @@
+{{- if .Values.immich.kiosk.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "app.fullname" . }}-kiosk-config
+  labels:
+    app.kubernetes.io/name: {{ include "app.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: kiosk
+    helm.sh/chart: {{ include "app.chart" . }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+data:
+  config.yaml: |
+    {{- toYaml .Values.immich.kiosk.config | nindent 4 }}
+{{- end }}
