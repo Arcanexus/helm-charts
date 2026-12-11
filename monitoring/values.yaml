@@ -89,6 +89,10 @@ grafana:
     GF_PATHS_LOGS: /var/log/grafana
     GF_PATHS_PLUGINS: /var/lib/grafana/plugins
     GF_PATHS_PROVISIONING: /etc/grafana/provisioning
+    # Search index of unified storage (bleve) on a pod-local emptyDir, not the
+    # NFS data dir: its file lock survives a pod restart on NFS ("index is
+    # locked by another process", Grafana exits). Rebuilt at each start.
+    GF_UNIFIED_STORAGE_INDEX_PATH: /var/lib/grafana-search/bleve
     
     #SSO (client_id / client_secret come from the oauth ExternalSecret below)
     GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
