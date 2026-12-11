@@ -36,11 +36,15 @@ data:
   dashboards-sidecar.yaml: |
     apiVersion: 1
     providers:
-      - name: sidecar
+      # Renamed from "sidecar" (1.0.7): at startup Grafana deletes the dashboards of a
+      # provider that no longer exists, i.e. the duplicates that the old provider kept
+      # under their original UIDs; this one takes over the "kps-" dashboards (same UIDs).
+      - name: sidecar-kps
         folder: {{ .Values.grafana.sidecar.dashboards.folder | quote }}
         folderUid: {{ .Values.grafana.sidecar.dashboards.folderUid | quote }}
         type: file
-        disableDeletion: true
+        # A dashboard whose ConfigMap is gone is deleted from Grafana too.
+        disableDeletion: false
         allowUiUpdates: false
         updateIntervalSeconds: 30
         options:
