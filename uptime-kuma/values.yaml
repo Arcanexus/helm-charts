@@ -13,7 +13,7 @@ volumes:
 
 pods:
   uptimekuma:
-    image: louislam/uptime-kuma:2.5.12
+    image: louislam/uptime-kuma:2.5.13
     replicas: 1
 
     httpContainerPort: 3001
@@ -36,7 +36,7 @@ pods:
     #   silent: fanless
 
   db:
-    image: 'mariadb:12.3.3-noble'
+    image: 'mariadb:12.3.4-noble'
     replicas: 1
     
     dbContainerPort: 3306
@@ -60,3 +60,34 @@ pods:
   # initContainer waiting for the database
   waitForDb:
     image: busybox:1.38.0
+
+# AutoKuma (https://github.com/BigBoot/AutoKuma): monitors as code.
+# Each entry of "monitors" is one AutoKuma entity: key = AutoKuma id (file name),
+# value = its properties (type, name, url, hostname, parent_name, ...), see
+# https://autokuma.bigboot.dev/dev/entity-types/http/ . A group child points to
+# its group with parent_name: <group id>.
+autokuma:
+  enabled: false
+  # 2.x = Uptime Kuma v2 (v1 images are tagged uptime-kuma-v1-*)
+  image: ghcr.io/bigboot/autokuma:2.0.0
+  # Default: the in-cluster service of this chart
+  kumaUrl: ""
+  # Uptime Kuma login (a Secret, e.g. built by an ExternalSecret)
+  existingSecret:
+    name: ""
+    usernameKey: username
+    passwordKey: password
+  # What to do with a monitor whose definition was removed: delete or keep
+  onDelete: delete
+  deleteGracePeriod: 60
+  extraEnv: {}
+  persistence:
+    storageClass: nfs
+    size: 100Mi
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+  monitors: {}

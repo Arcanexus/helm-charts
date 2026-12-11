@@ -13,7 +13,7 @@ volume:
 influxdb2:
   image:
     repository: influxdb
-    tag: 2.10.1
+    tag: 2.10.3
 
   env:
     - name: TZ

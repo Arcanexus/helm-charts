@@ -33,100 +33,118 @@ immich:
   kiosk:
     enabled: true
     replicas: 1
-    image: ghcr.io/damongolding/immich-kiosk:0.47.1
+    image: ghcr.io/damongolding/immich-kiosk:0.48.1
     imagePullPolicy: IfNotPresent
     service:
       port: 3000
-    # API key: env.KIOSK_IMMICH_API_KEY below, or else an existing Secret
-    # (name defaults to <fullname>-aws-secrets, built by an ExternalSecret next to the Argo CD Application).
+    # Immich API key, given to the pod as the KIOSK_IMMICH_API_KEY env var (it overrides
+    # immich_api_key of config.yaml, so the key never lands in the ConfigMap): apiKey, or else
+    # an existing Secret (name defaults to <fullname>-aws-secrets, built by an ExternalSecret
+    # next to the Argo CD Application).
+    apiKey: ""
     existingSecret:
       name: ""
       key: kiosk_api_key
+    # Extra environment variables (locale and time zone of the container).
     env:
       LANG: fr_FR
       TZ: Europe/Paris
-      KIOSK_IMMICH_API_KEY: ""
-      KIOSK_IMMICH_URL: "https://immich.arcanexus.com"
-      KIOSK_IMMICH_EXTERNAL_URL: ""
-      KIOSK_SHOW_TIME: true
-      KIOSK_TIME_FORMAT: 24
-      KIOSK_SHOW_DATE: true
-      KIOSK_DATE_FORMAT: DD/MM/YYYY
-      KIOSK_CLOCK_SOURCE: client
-      KIOSK_DURATION: 30
-      KIOSK_DISABLE_SCREENSAVER: true
-      KIOSK_OPTIMIZE_IMAGES: true
-      KIOSK_USE_GPU: true
-      KIOSK_BURN_IN_INTERVAL: 0
-      KIOSK_BURN_IN_DURATION: 30
-      KIOSK_BURN_IN_OPACITY: 70
-      KIOSK_SHOW_ARCHIVED: false
-      # KIOSK_ALBUMS: ALBUM_ID,ALBUM_ID,ALBUM_ID
-      KIOSK_ALBUM_ORDER: random
-      # KIOSK_EXCLUDED_ALBUMS: ALBUM_ID,ALBUM_ID,ALBUM_ID
-      # KIOSK_PEOPLE: PERSON_ID,PERSON_ID,PERSON_ID
-      KIOSK_REQUIRE_ALL_PEOPLE: false
-      # KIOSK_EXCLUDED_PEOPLE: PERSON_ID,PERSON_ID,PERSON_ID
-      KIOSK_DATES: DATE_RANGE,DATE_RANGE,DATE_RANGE
-      # KIOSK_TAGS: TAG_VALUE,TAG_VALUE,TAG_VALUE
-      # KIOSK_EXCLUDED_TAGS: TAG_VALUE,TAG_VALUE,TAG_VALUE
-      KIOSK_RATING: -1
-      # KIOSK_EXCLUDED_PARTNERS: PARTNER_ID
-      KIOSK_MEMORIES: false
-      # KIOSK_BLACKLIST: ASSET_ID,ASSET_ID,ASSET_ID
-      KIOSK_DATE_FILTER: ""
-      KIOSK_SHOW_PROGRESS_BAR: true
-      KIOSK_DISABLE_NAVIGATION: false
-      KIOSK_DISABLE_UI: false
-      KIOSK_FRAMELESS: false
-      KIOSK_HIDE_CURSOR: true
-      KIOSK_FONT_SIZE: 100
-      KIOSK_BACKGROUND_BLUR: true
-      KIOSK_BACKGROUND_BLUR_AMOUNT: 10
-      KIOSK_THEME: fade
-      KIOSK_LAYOUT: single
-      KIOSK_SHOW_USER: false
-      KIOSK_TRANSITION: none
-      KIOSK_FADE_TRANSITION_DURATION: 1
-      KIOSK_CROSS_FADE_TRANSITION_DURATION: 1
-      KIOSK_IMAGE_FIT: contain
-      KIOSK_IMAGE_EFFECT: none
-      KIOSK_IMAGE_EFFECT_AMOUNT: 120
-      KIOSK_USE_ORIGINAL_IMAGE: true
-      KIOSK_SHOW_VIDEOS: false
-      KIOSK_LIVE_PHOTOS: false
-      KIOSK_LIVE_PHOTO_LOOP_DELAY: 0
-      KIOSK_SHOW_OWNER: false
-      KIOSK_SHOW_ALBUM_NAME: true
-      KIOSK_SHOW_PERSON_NAME: true
-      KIOSK_SHOW_PERSON_AGE: true
-      KIOSK_SHOW_IMAGE_TIME: false
-      KIOSK_IMAGE_TIME_FORMAT: 24
-      KIOSK_SHOW_IMAGE_DATE: false
-      KIOSK_IMAGE_DATE_FORMAT: DD/MM/YYYY
-      KIOSK_SHOW_IMAGE_CAMERA: true
-      KIOSK_SHOW_IMAGE_EXIF: false
-      KIOSK_SHOW_IMAGE_LOCATION: false
-      # KIOSK_HIDE_COUNTRIES: HIDDEN_COUNTRY,HIDDEN_COUNTRY
-      KIOSK_SHOW_IMAGE_ID: false
-      KIOSK_SHOW_IMAGE_QR: false
-      KIOSK_SHOW_MORE_INFO: true
-      KIOSK_SHOW_MORE_INFO_IMAGE_LINK: true
-      KIOSK_SHOW_MORE_INFO_QR_CODE: true
-      KIOSK_LIKE_BUTTON_ACTION: favorite
-      KIOSK_HIDE_BUTTON_ACTION: tag
-      KIOSK_PORT: 3000
-      KIOSK_BEHIND_PROXY: false
-      KIOSK_DISABLE_URL_QUERIES: false
-      KIOSK_DISABLE_CONFIG_ENDPOINT: false
-      KIOSK_ENABLE_URL_BUILDER: false
-      KIOSK_WATCH_CONFIG: false
-      KIOSK_FETCHED_ASSETS_SIZE: 1000
-      KIOSK_HTTP_TIMEOUT: 20
-      KIOSK_PASSWORD: ""
-      KIOSK_CACHE: true
-      KIOSK_PREFETCH: true
-      KIOSK_ASSET_WEIGHTING: true
+    # Kiosk configuration, rendered as-is into /config/config.yaml (ConfigMap); the pod rolls
+    # on every change. Keys and values: https://docs.immichkiosk.app (configuration) and
+    # config.example.yaml / config.schema.json of the immich-kiosk repository. Unknown keys
+    # make Kiosk refuse to start. Never put immich_api_key or kiosk.password here (use apiKey
+    # / existingSecret above).
+    config:
+      immich_url: https://immich.arcanexus.com
+      # immich_external_url: https://immich.example.com
+
+      ## Clock
+      show_time: true
+      time_format: 24
+      show_date: true
+      date_format: DD/MM/YYYY
+      clock_source: client
+
+      ## Kiosk behaviour
+      duration: 30
+      disable_screensaver: true
+      optimize_images: true
+      use_gpu: true
+      burn_in_interval: 0
+      burn_in_duration: 30
+      burn_in_opacity: 70
+
+      ## Asset sources (people, albums, dates, tags... : IDs as lists)
+      show_archived: false
+      album_order: random
+      require_all_people: false
+      rating: -1
+      memories: false
+
+      ## UI
+      show_progress_bar: true
+      disable_navigation: false
+      disable_ui: false
+      frameless: false
+      hide_cursor: true
+      font_size: 100
+      background_blur: true
+      background_blur_amount: 10
+      theme: fade
+      layout: single
+
+      ## Transitions
+      transition: none
+      fade_transition_duration: 1
+      cross_fade_transition_duration: 1
+
+      ## Image display
+      image_fit: contain
+      image_effect: none
+      image_effect_amount: 120
+      use_original_image: true
+
+      ## Video
+      show_videos: false
+      live_photos: false
+      live_photo_loop_delay: 0
+
+      ## Image metadata
+      show_owner: false
+      show_album_name: true
+      show_person_name: true
+      show_person_age: true
+      show_image_time: false
+      image_time_format: 24
+      show_image_date: false
+      image_date_format: DD/MM/YYYY
+      show_image_camera: true
+      show_image_exif: false
+      show_image_location: false
+      show_image_id: false
+      show_image_qr: false
+
+      more_info:
+        display: true
+        like_button_action: favorite # album | favorite | both
+        hide_button_action: tag # tag | archive | both
+        show:
+          asset_link: true
+          qr_code: true
+
+      ## Options that can NOT be changed via URL queries
+      kiosk:
+        port: 3000
+        behind_proxy: false
+        disable_url_queries: false
+        disable_config_endpoint: false
+        enable_url_builder: false
+        watch_config: false
+        fetched_assets_size: 1000
+        http_timeout: 20
+        cache: true
+        prefetch: true
+        asset_weighting: true
     healthcheck:
       path: /health
       initialDelaySeconds: 10

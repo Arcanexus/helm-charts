@@ -11,7 +11,7 @@ volumes:
     path: /volume2/docker/homepage/images
 pods:
   homepage:
-    image: ghcr.io/gethomepage/homepage:v2.8.0
+    image: ghcr.io/gethomepage/homepage:v2.9.1
     replicas: 1
     
     containerPort: 3000
@@ -28,3 +28,24 @@ pods:
     environment:
       - name: HOMEPAGE_ALLOWED_HOSTS
         value: "*"
+
+# Configuration as code. When enabled, /app/config is an emptyDir and every file
+# below that has a value is mounted from a ConfigMap (the NFS config volume is no
+# longer used). Values are written as YAML (rendered with toYaml, which sorts map
+# keys) or as a string holding the file as is (e.g. settings, where layout order matters).
+# Secrets: put them in a Secret with HOMEPAGE_VAR_* keys (e.g. built by an
+# ExternalSecret next to the Argo CD Application) and write "{{HOMEPAGE_VAR_XXX}}"
+# where the value goes (quoted, it is a YAML string).
+config:
+  enabled: false
+  existingSecret: ""
+  services: []
+  widgets: []
+  settings: null
+  bookmarks: []
+  kubernetes:
+    mode: cluster
+  docker: null
+  proxmox: null
+  customCss: ""
+  customJs: ""
