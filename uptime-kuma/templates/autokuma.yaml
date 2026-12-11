@@ -59,6 +59,23 @@ spec:
         app.kubernetes.io/name: {{ include "app.name" . }}-autokuma
         app.kubernetes.io/instance: {{ .Release.Name }}
     spec:
+      initContainers:
+        # Start only once Uptime Kuma answers: AutoKuma 2.0.0 does not recover when
+        # Kuma is down at its first login (BigBoot/AutoKuma#191)
+        - name: wait-for-kuma
+          image: {{ .Values.pods.waitForDb.image | default "busybox" }}
+          command: ['sh', '-c', 'until nc -z -w5 uptime-kuma-http {{ .Values.pods.uptimekuma.httpContainerPort }}; do echo waiting for uptime-kuma; sleep 5; done']
+        # ConfigMap volumes are symlinks (<file> -> ..data/<file>), which AutoKuma
+        # skips: copy the definitions as plain files
+        - name: copy-monitors
+          image: {{ .Values.pods.waitForDb.image | default "busybox" }}
+          command: ['sh', '-c', 'cp /monitors-configmap/*.json /autokuma/static-monitors/ && ls /autokuma/static-monitors | wc -l']
+          volumeMounts:
+            - name: monitors-configmap
+              mountPath: /monitors-configmap
+              readOnly: true
+            - name: monitors
+              mountPath: /autokuma/static-monitors
       containers:
         - name: autokuma
           image: {{ $a.image }}
@@ -103,7 +120,9 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: autokuma-data
-        - name: monitors
+        - name: monitors-configmap
           configMap:
             name: autokuma-monitors
+        - name: monitors
+          emptyDir: {}
 {{- end }}
