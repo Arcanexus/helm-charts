@@ -334,6 +334,8 @@ spec:
         app.kubernetes.io/name: {{ include "app.name" . }}
         app.kubernetes.io/instance: {{ .Release.Name }}
         app.kubernetes.io/component: kiosk
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/kiosk-configmap.yaml") . | sha256sum }}
     spec:
       {{- with .Values.immich.nodeSelector }}
       nodeSelector:
@@ -348,14 +350,12 @@ spec:
               containerPort: {{ .Values.immich.kiosk.service.port }}
           env:
             {{- range $key, $value := .Values.immich.kiosk.env }}
-            {{- if ne $key "KIOSK_IMMICH_API_KEY" }}
             - name: {{ $key }}
               value: {{ $value | quote }}
             {{- end }}
-            {{- end }}
-            {{- if .Values.immich.kiosk.env.KIOSK_IMMICH_API_KEY }}
+            {{- if .Values.immich.kiosk.apiKey }}
             - name: KIOSK_IMMICH_API_KEY
-              value: {{ .Values.immich.kiosk.env.KIOSK_IMMICH_API_KEY | quote }}
+              value: {{ .Values.immich.kiosk.apiKey | quote }}
             {{- else }}
             - name: KIOSK_IMMICH_API_KEY
               valueFrom:
@@ -363,6 +363,11 @@ spec:
                   name: {{ .Values.immich.kiosk.existingSecret.name | default (printf "%s-aws-secrets" (include "app.fullname" .)) }}
                   key: {{ .Values.immich.kiosk.existingSecret.key }}
             {{- end }}
+          volumeMounts:
+            # config.yaml from values (ConfigMap); Kiosk reads ./config/config.yaml (WORKDIR /)
+            - name: kiosk-config
+              mountPath: /config
+              readOnly: true
           livenessProbe:
             httpGet:
               path: {{ .Values.immich.kiosk.healthcheck.path }}
@@ -379,4 +384,8 @@ spec:
             periodSeconds: {{ .Values.immich.kiosk.healthcheck.periodSeconds }}
             timeoutSeconds: {{ .Values.immich.kiosk.healthcheck.timeoutSeconds }}
             failureThreshold: {{ .Values.immich.kiosk.healthcheck.failureThreshold }}
+      volumes:
+        - name: kiosk-config
+          configMap:
+            name: {{ include "app.fullname" . }}-kiosk-config
 {{- end }}
