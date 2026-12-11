@@ -180,6 +180,22 @@ spec:
         ports:
         - containerPort: {{ .Values.grafana.httpport }}
           name: http
+        {{- with .Values.grafana.probes }}
+        {{- with .startup }}
+        # Ready only once Grafana answers: database migrations and provisioning
+        # (dashboards, datasources) can take minutes on the NAS volume.
+        startupProbe:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with .readiness }}
+        readinessProbe:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with .liveness }}
+        livenessProbe:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- end }}
         env:
           - name: TZ
             value: "Europe/Paris"

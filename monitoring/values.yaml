@@ -130,6 +130,26 @@ grafana:
                 operator: NotIn
                 values: [k3s-3]
 
+  # Probes of the Grafana container (/api/health answers once the database and
+  # the provisioning are done). The startup probe gives it up to 10 minutes;
+  # liveness and readiness only start after it. Set one to null to drop it.
+  probes:
+    startup:
+      httpGet: {path: /api/health, port: http}
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 60
+    readiness:
+      httpGet: {path: /api/health, port: http}
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 3
+    liveness:
+      httpGet: {path: /api/health, port: http}
+      periodSeconds: 30
+      timeoutSeconds: 10
+      failureThreshold: 5
+
   # Load dashboards from labelled ConfigMaps (kube-prometheus-stack ships
   # them that way) into the "folder" Grafana folder.
   sidecar:
