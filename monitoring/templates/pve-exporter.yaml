@@ -1,0 +1,96 @@
+{{- /*
+Prometheus PVE exporter: reads the Proxmox VE API (cluster, HA, replication,
+storage, guests) with a read-only API token. One exporter for the whole
+cluster: the ScrapeConfig (.Values.scrapeConfigs) passes each Proxmox host as
+?target=, cluster collectors on one host, node collectors (replication) on all.
+Credentials: an existing Secret (keys PVE_USER, PVE_TOKEN_NAME, PVE_TOKEN_VALUE),
+never in values.
+*/ -}}
+{{- $p := index .Values "pve-exporter" }}
+{{- if $p.enabled }}
+{{- $name := printf "%s-pve-exporter" .Release.Name }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    helm.sh/chart: {{ include "app.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      {{- with $p.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: pve-exporter
+          image: {{ $p.image }}
+          args:
+            {{- toYaml $p.args | nindent 12 }}
+          env:
+            - name: PVE_VERIFY_SSL
+              value: {{ $p.verifySsl | quote }}
+          envFrom:
+            - secretRef:
+                name: {{ required "pve-exporter.existingSecret is required" $p.existingSecret }}
+          ports:
+            - name: http
+              containerPort: 9221
+          readinessProbe:
+            tcpSocket:
+              port: http
+          livenessProbe:
+            tcpSocket:
+              port: http
+          resources:
+            {{- toYaml $p.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          # gunicorn writes its worker heartbeat files in /tmp
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    helm.sh/chart: {{ include "app.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 9221
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+{{- end }}

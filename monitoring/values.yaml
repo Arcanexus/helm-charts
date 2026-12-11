@@ -304,6 +304,60 @@ speedtest-exporter:
 loki-exporter:
   enabled: false
 
+# --- Blackbox exporter (templates/blackbox-exporter.yaml), off by default.
+# Probes HTTPS endpoints: up/down, latency, TLS certificate expiry. The probed
+# URLs are a ScrapeConfig in scrapeConfigs (__address__ -> this Service, like
+# snmp-exporter): <release>-blackbox-exporter.<namespace>.svc:9115.
+blackbox-exporter:
+  enabled: false
+  image: prom/blackbox-exporter:v0.30.0
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+  affinity: {}
+  # blackbox.yml (modules). http_2xx follows redirects, so an app behind
+  # forward auth counts as up when its login page answers.
+  config:
+    modules:
+      http_2xx:
+        prober: http
+        timeout: 10s
+        http:
+          preferred_ip_protocol: ip4
+          follow_redirects: true
+          fail_if_not_ssl: true
+      tcp_connect:
+        prober: tcp
+        timeout: 5s
+        tcp:
+          preferred_ip_protocol: ip4
+
+# --- Prometheus PVE exporter (templates/pve-exporter.yaml), off by default.
+# Proxmox VE API metrics: nodes, guests, storage (ZFS pools), HA state and
+# storage replication (pvesr) jobs. Scraped through a ScrapeConfig with
+# ?target=<host> (<release>-pve-exporter.<namespace>.svc:9221, path /pve).
+pve-exporter:
+  enabled: false
+  image: prompve/prometheus-pve-exporter:3.12.0
+  # Secret with PVE_USER (e.g. prometheus@pve), PVE_TOKEN_NAME, PVE_TOKEN_VALUE
+  # of a read-only API token (role PVEAuditor on /).
+  existingSecret: ""
+  # The Proxmox hosts use their self-signed certificate.
+  verifySsl: false
+  # The config collector makes one API call per guest: off (onboot only).
+  args:
+    - --no-collector.config
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+  affinity: {}
+
 syslogng:
   # false = no syslog-ng Deployment/Services (replaced by Grafana Alloy, app alloy-syslog)
   enabled: true
