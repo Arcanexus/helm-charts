@@ -91,3 +91,32 @@ autokuma:
     limits:
       memory: 128Mi
   monitors: {}
+
+# Status pages as code (AutoKuma has none): a PostSync Job applies the pages below
+# through the Uptime Kuma Socket.IO API. Each page is replaced as a whole (groups and
+# monitors); settings not given keep their current value. Monitors are referenced by
+# name (newest wins when a name exists twice); "url" makes the monitor a link.
+#   pages:
+#     - slug: default
+#       title: Arcanexus
+#       showCertificateExpiry: false
+#       groups:
+#         - name: Services
+#           monitors:
+#             - name: Arcanexus website
+#               url: https://www.arcanexus.com
+statusPages:
+  enabled: false
+  image: python:3.14.11-slim-trixie
+  pipPackages:
+    - python-socketio[client]==5.19.0
+    - websocket-client==1.9.2
+    - requests==2.34.2
+  # Uptime Kuma login (same Secret as AutoKuma)
+  existingSecret:
+    name: ""
+    usernameKey: username
+    passwordKey: password
+  # How long to wait for monitors that do not exist yet (created by AutoKuma)
+  waitForMonitorsSeconds: 600
+  pages: []

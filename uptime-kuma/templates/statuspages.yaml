@@ -1,0 +1,82 @@
+{{- if .Values.statusPages.enabled }}
+{{- $s := .Values.statusPages }}
+# Status pages as code: an Argo CD PostSync Job applies statusPages.pages with the
+# same Socket.IO API as the web UI (files/sync-status-pages.py). AutoKuma has no
+# status page entity. Monitors are referenced by name.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: uptime-kuma-status-pages
+  labels:
+    app.kubernetes.io/name: {{ include "app.name" . }}-status-pages
+    helm.sh/chart: {{ include "app.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+data:
+  sync-status-pages.py: |
+    {{- .Files.Get "files/sync-status-pages.py" | nindent 4 }}
+  status-pages.json: {{ toJson $s.pages | quote }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: uptime-kuma-status-pages
+  annotations:
+    # Run after every sync (monitors from AutoKuma first), replace the previous run
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    checksum/pages: {{ toJson $s.pages | sha256sum }}
+  labels:
+    app.kubernetes.io/name: {{ include "app.name" . }}-status-pages
+    helm.sh/chart: {{ include "app.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: {{ add $s.waitForMonitorsSeconds 300 }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "app.name" . }}-status-pages
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: sync
+          image: {{ $s.image }}
+          command:
+            - sh
+            - -c
+            - pip install --no-cache-dir --quiet{{ range $s.pipPackages }} {{ . | squote }}{{ end }} && python /sync/sync-status-pages.py
+          env:
+            - name: PIP_ROOT_USER_ACTION
+              value: ignore
+            - name: PIP_DISABLE_PIP_VERSION_CHECK
+              value: "1"
+            - name: KUMA_URL
+              value: {{ printf "http://uptime-kuma-http:%v" .Values.pods.uptimekuma.httpContainerPort | quote }}
+            - name: KUMA_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "statusPages.existingSecret.name is required" $s.existingSecret.name }}
+                  key: {{ $s.existingSecret.usernameKey }}
+            - name: KUMA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $s.existingSecret.name }}
+                  key: {{ $s.existingSecret.passwordKey }}
+            - name: WAIT_FOR_MONITORS_SECONDS
+              value: {{ $s.waitForMonitorsSeconds | quote }}
+          volumeMounts:
+            - name: sync
+              mountPath: /sync
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: sync
+          configMap:
+            name: uptime-kuma-status-pages
+{{- end }}
