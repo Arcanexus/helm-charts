@@ -151,8 +151,9 @@ spec:
             value: {{ .Values.grafana.sidecar.dashboards.label | quote }}
           - name: LABEL_VALUE
             value: {{ .Values.grafana.sidecar.dashboards.labelValue | quote }}
+          # Raw copies, prepared into /tmp/dashboards by the script below
           - name: FOLDER
-            value: /tmp/dashboards
+            value: /tmp/sidecar-raw
           - name: RESOURCE
             value: both
           - name: SCRIPT
@@ -164,6 +165,8 @@ spec:
           limits:
             memory: 128Mi
         volumeMounts:
+        - name: grafana-sc-raw
+          mountPath: /tmp/sidecar-raw
         - name: grafana-sc-dashboards
           mountPath: /tmp/dashboards
         - name: grafana-provisioning
@@ -241,6 +244,8 @@ spec:
         {{- end }}
       volumes:
       {{- if .Values.grafana.sidecar.enabled }}
+      - name: grafana-sc-raw
+        emptyDir: {}
       - name: grafana-sc-dashboards
         emptyDir: {}
       - name: grafana-provisioning

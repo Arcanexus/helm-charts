@@ -8,7 +8,7 @@ description: >-
 name: monitoring
 icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg
 type: application
-version: 1.0.5
+version: 1.0.6
 dependencies:
   - name: alloy
     alias: alloy-logs
