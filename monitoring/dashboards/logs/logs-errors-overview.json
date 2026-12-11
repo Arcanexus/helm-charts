@@ -1,0 +1,712 @@
+{
+  "uid": "logs-errors-overview",
+  "title": "Logs / Vue d'ensemble des erreurs",
+  "description": "Errors of every log source in one place, with links to the detailed dashboards.",
+  "tags": [
+    "logs",
+    "loki"
+  ],
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "refresh": "",
+  "liveNow": false,
+  "fiscalYearStartMonth": 0,
+  "weekStart": "",
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "logs"
+      ],
+      "asDropdown": true,
+      "title": "Logs",
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "external link",
+      "targetBlank": false
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Pods : lignes en erreur",
+      "description": "",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "6YmUw-B4k"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({container=~\".+\"} |~ `(?i)\\b(error|fatal|panic|exception|critical)\\b` [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "showPercentChange": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "0",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Logs / Pods Kubernetes",
+              "url": "/d/sadlil-loki-apps-dashboard?${__url_time_range}&",
+              "targetBlank": false
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "6YmUw-B4k"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Événements Warning",
+      "description": "",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "6YmUw-B4k"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({job=\"kubernetes/events\"} | logfmt | __error__=\"\" | type=\"Warning\" [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "showPercentChange": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "0",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Logs / Événements Kubernetes",
+              "url": "/d/logs-k8s-events?${__url_time_range}&var-type=Warning",
+              "targetBlank": false
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "6YmUw-B4k"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Journal des nœuds : erreurs",
+      "description": "",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "6YmUw-B4k"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({job=\"node/journal\", level=~\"emerg|alert|crit|err|error\"} [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "showPercentChange": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "0",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Logs / Journal des nœuds",
+              "url": "/d/logs-node-journal?${__url_time_range}&var-level=emerg&var-level=alert&var-level=crit&var-level=err",
+              "targetBlank": false
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "6YmUw-B4k"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Syslog : erreurs",
+      "description": "",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "6YmUw-B4k"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({job=\"syslog\", level=~\"emerg.*|alert|crit.*|err.*\"} [$__range]))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "showPercentChange": false
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "0",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Logs / Syslog (réseau et NAS)",
+              "url": "/d/zSrNBls4k?${__url_time_range}&",
+              "targetBlank": false
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "6YmUw-B4k"
+      }
+    },
+    {
+      "type": "timeseries",
+      "maxDataPoints": 120,
+      "title": "Erreurs par source",
+      "description": "",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "6YmUw-B4k"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({container=~\".+\"} |~ `(?i)\\b(error|fatal|panic|exception|critical)\\b` [$__auto]))",
+          "refId": "A",
+          "queryType": "range",
+          "legendFormat": "Pods"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "6YmUw-B4k"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({job=\"kubernetes/events\"} | logfmt | __error__=\"\" | type=\"Warning\" [$__auto]))",
+          "refId": "B",
+          "queryType": "range",
+          "legendFormat": "Événements Warning"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "6YmUw-B4k"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({job=\"node/journal\", level=~\"emerg|alert|crit|err|error\"} [$__auto]))",
+          "refId": "C",
+          "queryType": "range",
+          "legendFormat": "Journal des nœuds"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "6YmUw-B4k"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({job=\"syslog\", level=~\"emerg.*|alert|crit.*|err.*\"} [$__auto]))",
+          "refId": "D",
+          "queryType": "range",
+          "legendFormat": "Syslog"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "barAlignment": 0,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": []
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "6YmUw-B4k"
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "Namespaces / apps en erreur",
+      "description": "",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "6YmUw-B4k"
+          },
+          "editorMode": "code",
+          "expr": "topk(15, sum by (namespace, app) (count_over_time({container=~\".+\"} |~ `(?i)\\b(error|fatal|panic|exception|critical)\\b` [$__range])))",
+          "refId": "A",
+          "queryType": "instant",
+          "legendFormat": "{{namespace}} · {{app}}"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Value/",
+          "values": true
+        }
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Value #A",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          },
+          "links": [
+            {
+              "title": "Logs de cette app",
+              "url": "/d/sadlil-loki-apps-dashboard?${__url_time_range}&var-namespace=${__data.fields.namespace}&var-app=${__data.fields.app}",
+              "targetBlank": false
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 8,
+        "h": 10
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "6YmUw-B4k"
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "Warnings Kubernetes par raison",
+      "description": "",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "6YmUw-B4k"
+          },
+          "editorMode": "code",
+          "expr": "topk(15, sum by (namespace, reason) (count_over_time({job=\"kubernetes/events\"} | logfmt | __error__=\"\" | type=\"Warning\" [$__range])))",
+          "refId": "A",
+          "queryType": "instant",
+          "legendFormat": "{{namespace}} · {{reason}}"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Value/",
+          "values": true
+        }
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Value #A",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "links": [
+            {
+              "title": "Événements de ce namespace",
+              "url": "/d/logs-k8s-events?${__url_time_range}&var-namespace=${__data.fields.namespace}&var-type=Warning",
+              "targetBlank": false
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "id": 7,
+      "gridPos": {
+        "x": 8,
+        "y": 13,
+        "w": 8,
+        "h": 10
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "6YmUw-B4k"
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "Hôtes en erreur (journal + syslog)",
+      "description": "",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "6YmUw-B4k"
+          },
+          "editorMode": "code",
+          "expr": "topk(15, sum by (job, host) (count_over_time({job=~\"node/journal|syslog\", level=~\"emerg.*|alert|crit.*|err.*\"} [$__range])))",
+          "refId": "A",
+          "queryType": "instant",
+          "legendFormat": "{{job}} · {{host}}"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Value/",
+          "values": true
+        }
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Value #A",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          }
+        },
+        "overrides": []
+      },
+      "id": 8,
+      "gridPos": {
+        "x": 16,
+        "y": 13,
+        "w": 8,
+        "h": 10
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "6YmUw-B4k"
+      }
+    },
+    {
+      "type": "logs",
+      "title": "Dernières erreurs des pods",
+      "description": "",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "6YmUw-B4k"
+          },
+          "editorMode": "code",
+          "expr": "{container=~\".+\"} |~ `(?i)\\b(error|fatal|panic|exception|critical)\\b`",
+          "refId": "A",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending"
+      },
+      "id": 9,
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 16
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "6YmUw-B4k"
+      }
+    }
+  ]
+}
