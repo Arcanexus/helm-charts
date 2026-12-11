@@ -14,7 +14,7 @@ spec:
         app: {{ include "app.name" . }} # has to match .spec.selector.matchLabels
         # date: "{{ now | unixEpoch }}"
         app.kubernetes.io/name: {{ include "app.name" . }}
-        helm.sh/chart: {{ include "app.chart" . }}
+        # no helm.sh/chart label here: a chart-only bump must not restart Uptime Kuma or its DB
         app.kubernetes.io/instance: {{ .Release.Name }}
         app.kubernetes.io/managed-by: {{ .Release.Service }}
     spec:
@@ -38,6 +38,14 @@ spec:
         ports:
         - containerPort: {{ .Values.pods.uptimekuma.httpContainerPort }}
           name: uptimekuma-http
+        # Ready only once the web/socket server answers (Argo PostSync hooks wait for it)
+        readinessProbe:
+          httpGet:
+            path: /
+            port: uptimekuma-http
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
         volumeMounts:
         - name: {{ include "app.name" . }}-{{ .Values.volumes.uptimekumaconfig.name }}
           mountPath: {{ .Values.volumes.uptimekumaconfig.containerMountPath }}
@@ -71,7 +79,7 @@ spec:
         app: {{ include "app.name" . }}-db # has to match .spec.selector.matchLabels
         # date: "{{ now | unixEpoch }}"
         app.kubernetes.io/name: {{ include "app.name" . }}
-        helm.sh/chart: {{ include "app.chart" . }}
+        # no helm.sh/chart label here: a chart-only bump must not restart Uptime Kuma or its DB
         app.kubernetes.io/instance: {{ .Release.Name }}
         app.kubernetes.io/managed-by: {{ .Release.Service }}
     spec:

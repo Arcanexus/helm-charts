@@ -85,7 +85,14 @@ def main():
     pages = json.load(open(PAGES_FILE))
     deadline = time.time() + WAIT_SECONDS
     while True:
-        sio, monitors, existing = session()
+        try:
+            sio, monitors, existing = session()
+        except Exception as e:  # Kuma still starting (e.g. restarted by this sync)
+            if time.time() >= deadline:
+                raise
+            log(f"Uptime Kuma not reachable yet ({e!r}), retrying in 15s")
+            time.sleep(15)
+            continue
         by_name, missing = resolve(pages, monitors)
         if not missing or time.time() >= deadline:
             break
