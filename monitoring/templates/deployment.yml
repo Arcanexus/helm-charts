@@ -234,6 +234,9 @@ spec:
           mountPath: {{ .Values.grafana.volumes.data.containerMountPath }}
         - name: grafana-logs
           mountPath: {{ .Values.grafana.volumes.logs.containerMountPath }}
+        # Pod-local search index (GF_UNIFIED_STORAGE_INDEX_PATH), off the NFS
+        - name: grafana-search
+          mountPath: /var/lib/grafana-search
         {{- if .Values.grafana.sidecar.enabled }}
         - name: grafana-sc-dashboards
           mountPath: /tmp/dashboards
@@ -259,6 +262,8 @@ spec:
           readOnly: true
         {{- end }}
       volumes:
+      - name: grafana-search
+        emptyDir: {}
       {{- if .Values.grafana.sidecar.enabled }}
       - name: grafana-sc-raw
         emptyDir: {}
