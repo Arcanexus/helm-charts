@@ -156,7 +156,9 @@ grafana:
 
   # Dashboards shipped with the chart: dashboards/<folder>/<uid>.json, one
   # Grafana folder per key below (title "" = General). A dashboard keeps its uid,
-  # so it takes over the existing one with the same uid (same URL).
+  # so it takes over the existing one with the same uid (same URL). Apps that
+  # ship their own dashboard (kube-tower) are loaded by the sidecar instead, so it
+  # follows the deployed version: do not copy them here.
   dashboards:
     enabled: false
     # false = edits in the UI cannot be saved (export the JSON into the chart instead)
