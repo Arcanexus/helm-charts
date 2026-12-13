@@ -4,12 +4,12 @@ description: >-
   ScrapeConfigs of the targets outside the cluster (for kps' Prometheus),
   Pushgateway, Grafana (dashboards and datasources as code), Healthchecks.io
   pinger, Grafana Alloy log collectors, optional InfluxDB, exporters (incl.
-  blackbox and Proxmox VE) and Loki.
+  blackbox, Proxmox VE and Postgres) and Loki.
   The legacy standalone Prometheus and syslog-ng are still there, off.
 name: monitoring
 icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg
 type: application
-version: 1.1.0
+version: 1.2.0
 dependencies:
   - name: alloy
     alias: alloy-logs

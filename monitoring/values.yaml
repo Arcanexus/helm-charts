@@ -199,6 +199,8 @@ grafana:
       network: {title: Network, uid: anTlTboVk}
       proxmox: {title: Proxmox, uid: QFUKtA04k}
       synology: {title: Synology, uid: XB9giKoVz}
+      azure: {title: Azure, uid: azure}
+      gcp: {title: GCP, uid: gcp}
 
   volumes:
     # Optional NFS for /etc/grafana (grafana.ini). Empty server = image defaults;
@@ -356,6 +358,26 @@ pve-exporter:
       memory: 64Mi
     limits:
       memory: 256Mi
+  affinity: {}
+
+# --- Postgres exporter (templates/postgres-exporter.yaml), off by default.
+# Multi-target: one exporter for every Postgres. Scraped through a ScrapeConfig
+# with ?target=<host:port/database>&auth_module=<name>
+# (<release>-postgres-exporter.<namespace>.svc:9187, path /probe).
+postgres-exporter:
+  enabled: false
+  image: prometheuscommunity/postgres-exporter:v0.21.1
+  # Secret with the key postgres_exporter.yml:
+  #   auth_modules:
+  #     <name>: {type: userpass, userpass: {username: ..., password: ...}, options: {sslmode: disable}}
+  existingSecret: ""
+  extraArgs: []
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
   affinity: {}
 
 syslogng:
