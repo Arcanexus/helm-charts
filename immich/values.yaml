@@ -18,7 +18,7 @@ immich:
     worker_replicas: 2
     image:
       repository: ghcr.io/immich-app/immich-server
-      tag: v3.4.2
+      tag: v3.4.3
       pullPolicy: IfNotPresent
     service:
       port: 2283
@@ -29,6 +29,19 @@ immich:
       UPLOAD_LOCATION: /data
       VIPS_NOVECTOR: "1"
       IMMICH_PROCESS_INVALID_IMAGES: "false"
+
+  # Prometheus metrics (IMMICH_TELEMETRY_INCLUDE): API metrics on the server pod,
+  # job/queue metrics on the workers pods, both on a container port named
+  # "metrics". podMonitor needs the Prometheus Operator CRDs.
+  metrics:
+    enabled: false
+    # all, or a comma-separated list of api, host, io, repo, job
+    include: all
+    apiPort: 8081
+    microservicesPort: 8082
+    podMonitor:
+      enabled: false
+      interval: 30s
 
   kiosk:
     enabled: true
@@ -163,7 +176,7 @@ immich:
     replicas: 1
     image:
       repository: ghcr.io/immich-app/immich-machine-learning
-      tag: v3.4.2
+      tag: v3.4.3
       pullPolicy: IfNotPresent
     service:
       port: 3003

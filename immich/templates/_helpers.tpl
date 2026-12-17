@@ -67,3 +67,18 @@ Env of the server and workers: apiserver.env, with DB_PASSWORD read from the exi
 {{- end }}
 {{- end }}
 {{- end -}}
+
+{{/*
+Prometheus metrics of the server (API, port apiPort) and workers (microservices,
+port microservicesPort). Renders nothing when immich.metrics.enabled is false.
+*/}}
+{{- define "immich.metricsEnv" -}}
+{{- if .Values.immich.metrics.enabled }}
+- name: IMMICH_TELEMETRY_INCLUDE
+  value: {{ .Values.immich.metrics.include | quote }}
+- name: IMMICH_API_METRICS_PORT
+  value: {{ .Values.immich.metrics.apiPort | quote }}
+- name: IMMICH_MICROSERVICES_METRICS_PORT
+  value: {{ .Values.immich.metrics.microservicesPort | quote }}
+{{- end }}
+{{- end -}}
