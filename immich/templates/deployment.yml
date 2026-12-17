@@ -34,7 +34,14 @@ spec:
           ports:
             - name: http
               containerPort: {{ .Values.immich.apiserver.service.port }}
+            {{- if .Values.immich.metrics.enabled }}
+            - name: metrics
+              containerPort: {{ .Values.immich.metrics.apiPort }}
+            {{- end }}
           env:
+            {{- with (include "immich.metricsEnv" . | trim) }}
+            {{- . | nindent 12 }}
+            {{- end }}
             - name: TZ
               value: {{ .Values.immich.timezone | quote }}
             - name: DB_HOSTNAME
@@ -104,7 +111,14 @@ spec:
           ports:
             - name: http
               containerPort: {{ .Values.immich.apiserver.service.port }}
+            {{- if .Values.immich.metrics.enabled }}
+            - name: metrics
+              containerPort: {{ .Values.immich.metrics.microservicesPort }}
+            {{- end }}
           env:
+            {{- with (include "immich.metricsEnv" . | trim) }}
+            {{- . | nindent 12 }}
+            {{- end }}
             - name: TZ
               value: {{ .Values.immich.timezone | quote }}
             - name: DB_HOSTNAME
