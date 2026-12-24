@@ -17,7 +17,7 @@ volumes:
 
 pods:
   stash:
-    image: stashapp/stash:v0.32.0
+    image: stashapp/stash:v0.32.1
     replicas: 1
 
     nodeSelector:

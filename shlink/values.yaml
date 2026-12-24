@@ -1,5 +1,5 @@
 shlink:
-  image: shlinkio/shlink:5.1.9
+  image: shlinkio/shlink:5.2.1
   replicas: 1
   port: 8080
 

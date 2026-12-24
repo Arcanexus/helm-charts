@@ -158,7 +158,7 @@ grafana:
   # them that way) into the "folder" Grafana folder.
   sidecar:
     enabled: false
-    image: quay.io/kiwigrid/k8s-sidecar:2.14.3
+    image: quay.io/kiwigrid/k8s-sidecar:2.18.1
     dashboards:
       label: grafana_dashboard
       labelValue: "1"
@@ -425,7 +425,7 @@ healthchecksio:
       containerMountPath: /app/config/
   # Sidecar restarting the pod when the config changes
   configwatcher:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
 
 # ---------------------------------------------------------------------------
 # Grafana Alloy (subchart grafana/alloy, twice). Log collectors -> Grafana Cloud
