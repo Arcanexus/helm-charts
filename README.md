@@ -100,6 +100,7 @@ Most charts are self-contained application charts (a Deployment/StatefulSet, Ser
 | [monitoring](monitoring) | Monitoring stack | |
 | [monitoring-healthckecksio](monitoring-healthckecksio) | healthchecks.io monitoring | |
 | [n8n](n8n) | n8n, single or scalable mode | |
+| [ntfy](ntfy) | ntfy push notification server, users and access rules as code | |
 | [omnitool](omnitool) | Omnitool | |
 | [php](php) | Generic PHP app | |
 | [pihole-exporter](pihole-exporter) | pihole-exporter | |

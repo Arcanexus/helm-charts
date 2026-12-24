@@ -1,0 +1,38 @@
+# ntfy (https://docs.ntfy.sh/config/): one instance, its messages are in SQLite (single writer)
+image: binwiederhier/ntfy:v2.39.0
+
+# Public address: a host name of its own, ntfy cannot be served under a path
+host: ntfy.example.com
+
+# Existing Secret (e.g. built by an ExternalSecret) with two keys, read at startup (restart the pod after a change):
+#   users:  "<name>:<bcrypt hash>:<admin or user>,..."
+#   tokens: "<name>:tk_<29 characters>,..."
+existingSecret: ""
+
+# server.yml, besides the keys the chart sets (base-url, listen-http, cache-file, auth-file). Nobody reads or writes
+# without an account by default. No secret here: it is a ConfigMap.
+config:
+  behind-proxy: true
+  auth-default-access: deny-all
+  # auth-access: ["my-app:my-topic:wo"]
+
+# PVC of the messages of the last 12 hours (kept for the phones that were offline). Empty: lost when the pod is
+# replaced. Not on NFS: SQLite locks badly there. The users come back from the Secret at each start.
+existingClaim: ""
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: le-wildcard-issuer
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
