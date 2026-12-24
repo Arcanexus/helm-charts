@@ -9,16 +9,22 @@ host: ntfy.example.com
 #   tokens: "<name>:tk_<29 characters>,..."
 existingSecret: ""
 
-# server.yml, besides the keys the chart sets (base-url, listen-http, cache-file, auth-file). Nobody reads or writes
-# without an account by default. No secret here: it is a ConfigMap.
+# server.yml, besides the keys the chart sets (base-url, listen-http, cache-file, cache-duration, auth-file). Nobody
+# reads or writes without an account by default. No secret here: it is a ConfigMap.
 config:
   behind-proxy: true
   auth-default-access: deny-all
   # auth-access: ["my-app:my-topic:wo"]
 
-# PVC of the messages of the last 12 hours (kept for the phones that were offline). Empty: lost when the pod is
-# replaced. Not on NFS: SQLite locks badly there. The users come back from the Secret at each start.
-existingClaim: ""
+# How long ntfy keeps the messages, for the phones that were offline and as a history: 30m, 12h, 7d... 0: not kept
+retention: 12h
+
+# Volume of the messages (SQLite, one pod only). Disabled: they are lost when the pod is replaced, whatever the retention.
+# The accounts are not in it: they come back from the Secret at each start. Argo CD never deletes the claim.
+persistence:
+  enabled: false
+  storageClass: nfs
+  size: 1Gi
 
 ingress:
   enabled: true

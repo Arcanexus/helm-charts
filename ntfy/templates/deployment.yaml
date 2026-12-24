@@ -27,6 +27,25 @@ spec:
         fsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
+      {{- if .Values.persistence.enabled }}
+      initContainers:
+        # A new NFS volume belongs to root, and ntfy does not run as root
+        - name: volume-owner
+          image: {{ .Values.image }}
+          command: ["chown", "65532:65532", "/var/cache/ntfy"]
+          securityContext:
+            runAsNonRoot: false
+            runAsUser: 0
+            runAsGroup: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              add: ["CHOWN"]
+          volumeMounts:
+            - name: messages
+              mountPath: /var/cache/ntfy
+      {{- end }}
       containers:
         - name: ntfy
           image: {{ .Values.image }}
@@ -69,7 +88,9 @@ spec:
             - name: config
               mountPath: /etc/ntfy
               readOnly: true
-            - name: data
+            - name: messages
+              mountPath: /var/cache/ntfy
+            - name: accounts
               mountPath: /var/lib/ntfy
             - name: tmp
               mountPath: /tmp
@@ -77,13 +98,15 @@ spec:
         - name: config
           configMap:
             name: {{ .Release.Name }}
-        - name: data
-          {{- if .Values.existingClaim }}
+        - name: messages
+          {{- if .Values.persistence.enabled }}
           persistentVolumeClaim:
-            claimName: {{ .Values.existingClaim }}
+            claimName: {{ .Release.Name }}-messages
           {{- else }}
           emptyDir: {}
           {{- end }}
+        - name: accounts
+          emptyDir: {}
         - name: tmp
           emptyDir: {}
       {{- with .Values.nodeSelector }}

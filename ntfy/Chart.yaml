@@ -4,5 +4,5 @@ description: ntfy push notification server, with its users and access rules as c
 type: application
 icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/ntfy.svg
 home: https://ntfy.sh
-version: 2.39.0
+version: 2.39.0+1
 appVersion: "v2.39.0"
