@@ -81,6 +81,13 @@ autokuma:
   onDelete: delete
   deleteGracePeriod: 60
   extraEnv: {}
+  # Environment variables read from Secrets: <NAME>: {name: <secret>, key: <key>}. The static definitions read
+  # them with {{ get_env(name='AUTOKUMA__ENV__<NAME>') }} (only AUTOKUMA__ENV__* names can be read), so a token
+  # (e.g. of a notification) stays out of the values.
+  secretEnv: {}
+  #   AUTOKUMA__ENV__NTFY_TOKEN:
+  #     name: uptimekuma-ntfy
+  #     key: token
   persistence:
     storageClass: nfs
     size: 100Mi

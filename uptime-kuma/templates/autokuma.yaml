@@ -108,6 +108,13 @@ spec:
             - name: {{ $k }}
               value: {{ $v | quote }}
             {{- end }}
+            {{- range $k, $v := $a.secretEnv }}
+            - name: {{ $k }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required (printf "autokuma.secretEnv.%s.name is required" $k) $v.name }}
+                  key: {{ required (printf "autokuma.secretEnv.%s.key is required" $k) $v.key }}
+            {{- end }}
           volumeMounts:
             - name: data
               mountPath: /data
