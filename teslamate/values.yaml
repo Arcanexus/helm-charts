@@ -14,7 +14,7 @@ teslamate:
       mountPath: /opt/app/import
 
   replicas: 1
-  image: teslamate/teslamate:4.5.0
+  image: teslamate/teslamate:4.6.0
   pullPolicy: IfNotPresent
   nodeSelector:
     silent: fanless
@@ -62,7 +62,7 @@ database:
       containerMountPath: /var/lib/postgresql
 
 grafana:
-  image: teslamate/grafana:4.5.0
+  image: teslamate/grafana:4.6.0
   pullPolicy: IfNotPresent
   replicas: 1
 
