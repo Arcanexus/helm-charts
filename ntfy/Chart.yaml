@@ -1,0 +1,8 @@
+apiVersion: v2
+name: ntfy
+description: ntfy push notification server, with its users and access rules as code
+type: application
+icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/ntfy.svg
+home: https://ntfy.sh
+version: 2.39.0
+appVersion: "v2.39.0"
