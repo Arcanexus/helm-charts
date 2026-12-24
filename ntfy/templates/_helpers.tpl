@@ -16,5 +16,5 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
 {{- fail (printf "config.%s holds secrets: put it in existingSecret (keys users and tokens)" $key) }}
 {{- end }}
 {{- end }}
-{{- toYaml (merge (dict "base-url" (printf "https://%s" .Values.host) "listen-http" ":8080" "cache-file" "/var/lib/ntfy/cache.db" "cache-duration" (toString .Values.retention) "auth-file" "/var/lib/ntfy/auth.db") .Values.config) }}
+{{- toYaml (merge (dict "base-url" (printf "https://%s" .Values.host) "listen-http" ":8080" "cache-file" "/var/cache/ntfy/cache.db" "cache-duration" (toString .Values.retention) "auth-file" "/var/lib/ntfy/auth.db") .Values.config) }}
 {{- end -}}

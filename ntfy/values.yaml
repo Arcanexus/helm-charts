@@ -19,8 +19,12 @@ config:
 # How long ntfy keeps the messages, for the phones that were offline and as a history: 30m, 12h, 7d... 0: not kept
 retention: 12h
 
-# PVC of the messages. Empty: lost when the pod is replaced, whatever the retention. Not on NFS: SQLite locks badly there. The users come back from the Secret at each start.
-existingClaim: ""
+# Volume of the messages (SQLite, one pod only). Disabled: they are lost when the pod is replaced, whatever the retention.
+# The accounts are not in it: they come back from the Secret at each start. Argo CD never deletes the claim.
+persistence:
+  enabled: false
+  storageClass: nfs
+  size: 1Gi
 
 ingress:
   enabled: true
