@@ -3605,7 +3605,7 @@
           "instant": true,
           "range": false,
           "format": "table",
-          "expr": "max by (ifIndex, ifName, ifAlias) (irate(ifHCInOctets{job=\"network-snmp-exporter\",instance=\"$server\"}[1m]) * 8 and on (ifIndex) (ifOperStatus{job=\"network-snmp-exporter\",instance=\"$server\"} == 1))"
+          "expr": "max by (ifIndex, ifName, ifAlias) (irate(ifHCInOctets{job=\"network-snmp-exporter\",instance=\"$server\"}[1m]) * 8 and on (ifIndex) (ifOperStatus{job=\"network-snmp-exporter\",instance=\"$server\"} == 1 and on (ifIndex) ifHighSpeed{job=\"network-snmp-exporter\",instance=\"$server\"} > 0))"
         },
         {
           "datasource": {
@@ -3617,7 +3617,7 @@
           "instant": true,
           "range": false,
           "format": "table",
-          "expr": "max by (ifIndex, ifName, ifAlias) (irate(ifHCOutOctets{job=\"network-snmp-exporter\",instance=\"$server\"}[1m]) * 8 and on (ifIndex) (ifOperStatus{job=\"network-snmp-exporter\",instance=\"$server\"} == 1))"
+          "expr": "max by (ifIndex, ifName, ifAlias) (irate(ifHCOutOctets{job=\"network-snmp-exporter\",instance=\"$server\"}[1m]) * 8 and on (ifIndex) (ifOperStatus{job=\"network-snmp-exporter\",instance=\"$server\"} == 1 and on (ifIndex) ifHighSpeed{job=\"network-snmp-exporter\",instance=\"$server\"} > 0))"
         },
         {
           "datasource": {
@@ -3629,7 +3629,7 @@
           "instant": true,
           "range": false,
           "format": "table",
-          "expr": "max by (ifIndex, ifName, ifAlias) (ifHighSpeed{job=\"network-snmp-exporter\",instance=\"$server\"} and on (ifIndex) (ifOperStatus{job=\"network-snmp-exporter\",instance=\"$server\"} == 1))"
+          "expr": "max by (ifIndex, ifName, ifAlias) (ifHighSpeed{job=\"network-snmp-exporter\",instance=\"$server\"} and on (ifIndex) (ifOperStatus{job=\"network-snmp-exporter\",instance=\"$server\"} == 1 and on (ifIndex) ifHighSpeed{job=\"network-snmp-exporter\",instance=\"$server\"} > 0))"
         }
       ],
       "transformations": [
@@ -3714,7 +3714,7 @@
           "refId": "A",
           "range": true,
           "legendFormat": "{{ifName}} {{ifAlias}}",
-          "expr": "irate(ifHCInOctets{job=\"network-snmp-exporter\",instance=\"$server\"}[1m]) * 8 and on (ifIndex) (ifOperStatus{job=\"network-snmp-exporter\",instance=\"$server\"} == 1)"
+          "expr": "irate(ifHCInOctets{job=\"network-snmp-exporter\",instance=\"$server\"}[1m]) * 8 and on (ifIndex) (ifOperStatus{job=\"network-snmp-exporter\",instance=\"$server\"} == 1 and on (ifIndex) ifHighSpeed{job=\"network-snmp-exporter\",instance=\"$server\"} > 0)"
         }
       ]
     },
@@ -3770,7 +3770,7 @@
           "refId": "A",
           "range": true,
           "legendFormat": "{{ifName}} {{ifAlias}}",
-          "expr": "irate(ifHCOutOctets{job=\"network-snmp-exporter\",instance=\"$server\"}[1m]) * 8 and on (ifIndex) (ifOperStatus{job=\"network-snmp-exporter\",instance=\"$server\"} == 1)"
+          "expr": "irate(ifHCOutOctets{job=\"network-snmp-exporter\",instance=\"$server\"}[1m]) * 8 and on (ifIndex) (ifOperStatus{job=\"network-snmp-exporter\",instance=\"$server\"} == 1 and on (ifIndex) ifHighSpeed{job=\"network-snmp-exporter\",instance=\"$server\"} > 0)"
         }
       ]
     }
