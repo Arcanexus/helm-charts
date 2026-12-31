@@ -1,0 +1,20 @@
+{{- if and (index .Values "alloy-syslog" "enabled") .Values.alloySyslogLoadBalancer.enabled }}
+# Syslog on the standard port 514 for devices that can't set a port, through
+# the k3s ServiceLB (one svclb pod per node, hostPort on every node IP).
+apiVersion: v1
+kind: Service
+metadata:
+  name: alloy-syslog-lb
+  labels:
+    app.kubernetes.io/name: alloy-syslog
+    helm.sh/chart: {{ include "app.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: alloy-syslog
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    {{- toYaml .Values.alloySyslogLoadBalancer.ports | nindent 4 }}
+{{- end }}
