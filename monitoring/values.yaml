@@ -588,11 +588,11 @@ alloy-logs:
 
 # Single pod: syslog relay for the Synology NAS (replaces syslog-ng), the
 # router and the switches + Kubernetes events. Senders, to <any node IP>:
-# - UDP 30514 (BSD, RFC 3164) or TCP 30601 (IETF, RFC 5424): NAS and others;
-# - one UDP NodePort per network device (label device=<name>), because the
-#   NodePort hides the sender IP: 30515 Salon, 30516 Tableau, 30517 Bureau;
+# - UDP 30514 (BSD, RFC 3164): NAS and others;
+# - UDP or TCP 30601 (IETF, RFC 5424): the switches (UDP), which put their
+#   name in the message (host label; the NodePort hides the sender IP);
 # - UDP 514 (k3s ServiceLB, alloySyslogLoadBalancer below): the router, whose
-#   form has no port field.
+#   form has no port field (label device=linksys-router).
 # Needs syslogng.enabled false (same NodePorts).
 alloy-syslog:
   enabled: false
@@ -629,21 +629,11 @@ alloy-syslog:
         targetPort: 601
         nodePort: 30601
         protocol: TCP
-      # Network devices, one port each (1514 = router, see alloySyslogLoadBalancer)
-      - name: sw-salon
-        port: 1515
-        targetPort: 1515
-        nodePort: 30515
-        protocol: UDP
-      - name: sw-tableau
-        port: 1516
-        targetPort: 1516
-        nodePort: 30516
-        protocol: UDP
-      - name: sw-bureau
-        port: 1517
-        targetPort: 1517
-        nodePort: 30517
+      # Same NodePort in UDP (allowed for another protocol): the switches
+      - name: syslog-udp-5424
+        port: 601
+        targetPort: 601
+        nodePort: 30601
         protocol: UDP
     envFrom:
       - secretRef:
@@ -702,35 +692,21 @@ alloy-syslog:
             syslog_format = "rfc5424"
             labels        = { job = "syslog", transport = "tcp" }
           }
-          // Network devices: one port each, so the device label survives
-          // the NodePort/ServiceLB SNAT. Their messages may omit the year.
+          // Switches (Linksys LGS): RFC 5424 over UDP, hostname in the message.
+          listener {
+            address       = "0.0.0.0:601"
+            protocol      = "udp"
+            syslog_format = "rfc5424"
+            labels        = { job = "syslog", transport = "udp" }
+          }
+          // Router (via alloy-syslog-lb, UDP 514): own port, so the device
+          // label survives the ServiceLB SNAT. Its messages may omit the year.
           listener {
             address                         = "0.0.0.0:1514"
             protocol                        = "udp"
             syslog_format                   = "rfc3164"
             rfc3164_default_to_current_year = true
             labels                          = { job = "syslog", transport = "udp", device = "linksys-router" }
-          }
-          listener {
-            address                         = "0.0.0.0:1515"
-            protocol                        = "udp"
-            syslog_format                   = "rfc3164"
-            rfc3164_default_to_current_year = true
-            labels                          = { job = "syslog", transport = "udp", device = "linksys26-sa" }
-          }
-          listener {
-            address                         = "0.0.0.0:1516"
-            protocol                        = "udp"
-            syslog_format                   = "rfc3164"
-            rfc3164_default_to_current_year = true
-            labels                          = { job = "syslog", transport = "udp", device = "linksys8-tab" }
-          }
-          listener {
-            address                         = "0.0.0.0:1517"
-            protocol                        = "udp"
-            syslog_format                   = "rfc3164"
-            rfc3164_default_to_current_year = true
-            labels                          = { job = "syslog", transport = "udp", device = "linksys8-bur" }
           }
           relabel_rules = loki.relabel.syslog.rules
           forward_to    = [loki.write.grafana_cloud.receiver]
