@@ -618,6 +618,8 @@ alloy-syslog:
     nodePort: 31128
   alloy:
     enableReporting: false
+    # The raw syslog format (router listener) is experimental
+    stabilityLevel: experimental
     extraPorts:
       - name: syslog-udp
         port: 514
@@ -629,10 +631,12 @@ alloy-syslog:
         targetPort: 601
         nodePort: 30601
         protocol: TCP
-      # Same NodePort in UDP (allowed for another protocol): the switches
+      # Same NodePort in UDP (allowed for another protocol): the switches.
+      # Own port number: Service/container ports merge on the port number
+      # alone, so a 2nd "601" (UDP) was silently dropped on apply.
       - name: syslog-udp-5424
-        port: 601
-        targetPort: 601
+        port: 1601
+        targetPort: 1601
         nodePort: 30601
         protocol: UDP
     envFrom:
@@ -694,19 +698,19 @@ alloy-syslog:
           }
           // Switches (Linksys LGS): RFC 5424 over UDP, hostname in the message.
           listener {
-            address       = "0.0.0.0:601"
+            address       = "0.0.0.0:1601"
             protocol      = "udp"
             syslog_format = "rfc5424"
             labels        = { job = "syslog", transport = "udp" }
           }
           // Router (via alloy-syslog-lb, UDP 514): own port, so the device
-          // label survives the ServiceLB SNAT. Its messages may omit the year.
+          // label survives the ServiceLB SNAT. The LRT224 doesn't send valid
+          // RFC 3164, so the whole message is kept as is (raw, experimental).
           listener {
-            address                         = "0.0.0.0:1514"
-            protocol                        = "udp"
-            syslog_format                   = "rfc3164"
-            rfc3164_default_to_current_year = true
-            labels                          = { job = "syslog", transport = "udp", device = "linksys-router" }
+            address       = "0.0.0.0:1514"
+            protocol      = "udp"
+            syslog_format = "raw"
+            labels        = { job = "syslog", transport = "udp", device = "linksys-router" }
           }
           relabel_rules = loki.relabel.syslog.rules
           forward_to    = [loki.write.grafana_cloud.receiver]
